@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Kaze Studio</string>
+    <string name="app_tagline">Cozy hand-painted animated ASMR stories</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_produce">Produce</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_exports">Exports</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="auth_subtitle">Turn written stories into peaceful hand-painted animation videos with voice narration, layered ASMR soundscapes, and direct MP4/SRT downloads.</string>
+    <string name="auth_footer_note">Cloud projects, reusable assets, and daily free quota sync securely with your Google account.</string>
+    <string name="cd_hero_banner">Cozy hand-painted countryside cottage glowing in evening rain</string>
+    <string name="cd_auth_banner">Serene village river at golden hour with wooden boat and bamboo bridge</string>
+    <string name="cd_asset_kitchen">Warm wooden village kitchen beside a rain-streaked window</string>
+    <string name="cd_asset_character">Original young storyteller portrait in a matcha knit cardigan</string>
+    <string name="cd_upload_script">Upload text script file</string>
+    <string name="cd_scene_artwork">Generated scene artwork</string>
+    <string name="cd_regenerate_scene">Regenerate this scene</string>
+    <string name="cd_play_preview">Play preview</string>
+    <string name="cd_stop_preview">Stop preview</string>
+    <string name="cd_download_mp4">Download MP4 video directly to device Downloads</string>
+    <string name="cd_download_srt">Download SRT subtitles directly to device Downloads</string>
+    <string name="cd_share_export">Share exported file</string>
+    <string name="cd_delete_project">Delete project</string>
+    <string name="cd_close_dialog">Close</string>
+    <string name="cd_account_menu">Account menu</string>
+    <string name="cd_back">Navigate back</string>
+</resources>

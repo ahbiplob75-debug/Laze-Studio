@@ -1,0 +1,6 @@
+{
+  "name": "Kaze Studio",
+  "description": "AI story to cozy hand-painted animated ASMR video studio with scene breakdown, character library, voice narration, ambient sound mixing, and direct MP4/SRT export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

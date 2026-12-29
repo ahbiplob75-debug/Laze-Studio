@@ -1,0 +1,237 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidStringList(data, field, maxItems) {
+      return data[field] is list &&
+             data[field].size() <= maxItems &&
+             (data[field].size() == 0 || data[field][0] is string);
+    }
+
+    function isValidProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.script is string && data.script.size() >= 1 && data.script.size() <= 40000 &&
+             data.language is string && data.language.size() >= 2 && data.language.size() <= 24 &&
+             data.targetDurationMinutes is int && data.targetDurationMinutes >= 1 && data.targetDurationMinutes <= 20 &&
+             data.aspectRatio in ['RATIO_16_9', 'RATIO_9_16'] &&
+             data.status in ['DRAFT', 'ANALYZED', 'GENERATING', 'READY', 'EXPORTED', 'ERROR'] &&
+             isValidOptionalString(data, 'visualMood', 400) &&
+             isValidOptionalString(data, 'musicMood', 200) &&
+             isValidOptionalString(data, 'voiceProfile', 120) &&
+             data.sceneCount is int && data.sceneCount >= 0 && data.sceneCount <= 200 &&
+             data.characterCount is int && data.characterCount >= 0 && data.characterCount <= 50 &&
+             data.environmentCount is int && data.environmentCount >= 0 && data.environmentCount <= 50 &&
+             data.totalDurationSec is int && data.totalDurationSec >= 0 && data.totalDurationSec <= 1800 &&
+             isValidOptionalString(data, 'exportedVideoPath', 500) &&
+             isValidOptionalString(data, 'exportedSrtPath', 500) &&
+             isValidOptionalString(data, 'errorMessage', 1000) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidScene(data) {
+      return data.sceneNumber is int && data.sceneNumber >= 1 && data.sceneNumber <= 200 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.description is string && data.description.size() <= 1500 &&
+             data.location is string && data.location.size() <= 200 &&
+             isValidStringList(data, 'characterNames', 10) &&
+             data.actions is string && data.actions.size() <= 800 &&
+             data.expression is string && data.expression.size() <= 200 &&
+             data.cameraAngle is string && data.cameraAngle.size() <= 120 &&
+             data.cameraMovement is string && data.cameraMovement.size() <= 120 &&
+             data.lighting is string && data.lighting.size() <= 200 &&
+             data.durationSec is int && data.durationSec >= 2 && data.durationSec <= 120 &&
+             data.narration is string && data.narration.size() <= 2500 &&
+             isValidOptionalString(data, 'dialogue', 1500) &&
+             isValidStringList(data, 'asmrSounds', 10) &&
+             data.transitionType is string && data.transitionType.size() <= 80 &&
+             data.imagePrompt is string && data.imagePrompt.size() <= 2000 &&
+             data.visualStatus in ['PENDING', 'GENERATING', 'READY', 'ERROR'] &&
+             isValidOptionalString(data, 'localImagePath', 500) &&
+             isValidOptionalString(data, 'localAudioPath', 500) &&
+             isValidOptionalString(data, 'imageError', 1000) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAsset(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.assetType in ['CHARACTER', 'ENVIRONMENT', 'OBJECT', 'NATURE'] &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+             data.summary is string && data.summary.size() <= 600 &&
+             data.details is string && data.details.size() <= 2000 &&
+             isValidOptionalString(data, 'voiceProfile', 120) &&
+             data.sourceLabel is string && data.sourceLabel.size() >= 1 && data.sourceLabel.size() <= 120 &&
+             data.licenseInfo is string && data.licenseInfo.size() >= 1 && data.licenseInfo.size() <= 200 &&
+             isValidOptionalString(data, 'localImagePath', 500) &&
+             data.reusableFlag is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidQuota(data, userId, dateKey) {
+      return data.userId is string && data.userId == userId &&
+             data.dateKey is string && data.dateKey == dateKey &&
+             data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.generationsUsed is int && data.generationsUsed >= 0 && data.generationsUsed <= 1 &&
+             data.dailyLimit is int && data.dailyLimit == 1 &&
+             data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 64 &&
+             isValidOptionalString(data, 'lastProjectId', 128) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'script', 'language', 'targetDurationMinutes',
+                         'aspectRatio', 'status', 'sceneCount', 'characterCount',
+                         'environmentCount', 'totalDurationSec', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'script', 'language', 'targetDurationMinutes',
+                         'aspectRatio', 'status', 'visualMood', 'musicMood', 'voiceProfile',
+                         'sceneCount', 'characterCount', 'environmentCount', 'totalDurationSec',
+                         'exportedVideoPath', 'exportedSrtPath', 'errorMessage', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProject(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       isValidProject(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'script', 'language', 'targetDurationMinutes',
+                         'aspectRatio', 'status', 'visualMood', 'musicMood', 'voiceProfile',
+                         'sceneCount', 'characterCount', 'environmentCount', 'totalDurationSec',
+                         'exportedVideoPath', 'exportedSrtPath', 'errorMessage', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(projectId);
+
+      match /scenes/{sceneId} {
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+        allow list: if isOwner(userId) && isValidId(projectId);
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(sceneId) &&
+                         incoming().keys().hasAll([
+                           'sceneNumber', 'title', 'description', 'location', 'characterNames',
+                           'actions', 'expression', 'cameraAngle', 'cameraMovement', 'lighting',
+                           'durationSec', 'narration', 'asmrSounds', 'transitionType',
+                           'imagePrompt', 'visualStatus', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'sceneNumber', 'title', 'description', 'location', 'characterNames',
+                           'actions', 'expression', 'cameraAngle', 'cameraMovement', 'lighting',
+                           'durationSec', 'narration', 'dialogue', 'asmrSounds', 'transitionType',
+                           'imagePrompt', 'visualStatus', 'localImagePath', 'localAudioPath',
+                           'imageError', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidScene(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(sceneId) &&
+                         isValidScene(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'sceneNumber', 'title', 'description', 'location', 'characterNames',
+                           'actions', 'expression', 'cameraAngle', 'cameraMovement', 'lighting',
+                           'durationSec', 'narration', 'dialogue', 'asmrSounds', 'transitionType',
+                           'imagePrompt', 'visualStatus', 'localImagePath', 'localAudioPath',
+                           'imageError', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+      }
+    }
+
+    match /users/{userId}/assets/{assetId} {
+      allow get: if isOwner(userId) && isValidId(assetId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(assetId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'assetType', 'name', 'category', 'summary', 'details',
+                         'sourceLabel', 'licenseInfo', 'reusableFlag', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'assetType', 'name', 'category', 'summary', 'details',
+                         'voiceProfile', 'sourceLabel', 'licenseInfo', 'localImagePath',
+                         'reusableFlag', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAsset(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(assetId) &&
+                       isValidAsset(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'assetType', 'name', 'category', 'summary', 'details',
+                         'voiceProfile', 'sourceLabel', 'licenseInfo', 'localImagePath',
+                         'reusableFlag', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(assetId);
+    }
+
+    match /users/{userId}/quotas/{dateKey} {
+      allow get: if isOwner(userId) && isValidId(dateKey);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(dateKey) &&
+                       incoming().keys().hasAll([
+                         'userId', 'dateKey', 'generationsUsed', 'dailyLimit',
+                         'timezone', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'dateKey', 'generationsUsed', 'dailyLimit',
+                         'timezone', 'lastProjectId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidQuota(incoming(), userId, dateKey);
+      allow update: if isOwner(userId) &&
+                       isValidId(dateKey) &&
+                       isValidQuota(incoming(), userId, dateKey) &&
+                       incoming().userId == existing().userId &&
+                       incoming().dateKey == existing().dateKey &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().generationsUsed >= existing().generationsUsed &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'generationsUsed', 'lastProjectId', 'updatedAt'
+                       ]);
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "StoryProject": {
+      "title": "StoryProject",
+      "description": "Metadata for an AI-generated animated ASMR story video project owned by a single user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the project owner." },
+        "title": { "type": "string", "description": "Display title of the video story project." },
+        "script": { "type": "string", "description": "Original story or script text pasted or uploaded by the user." },
+        "language": { "type": "string", "description": "Target narration language code (e.g., bn, en, ja, hi)." },
+        "targetDurationMinutes": { "type": "integer", "description": "Requested target duration in minutes (1 to 20)." },
+        "aspectRatio": { "type": "string", "enum": ["RATIO_16_9", "RATIO_9_16"] },
+        "status": { "type": "string", "enum": ["DRAFT", "ANALYZED", "GENERATING", "READY", "EXPORTED", "ERROR"] },
+        "visualMood": { "type": "string", "description": "Overall hand-painted visual atmosphere description." },
+        "musicMood": { "type": "string", "description": "Background music style cue." },
+        "voiceProfile": { "type": "string", "description": "Default narrator voice profile label." },
+        "sceneCount": { "type": "integer", "description": "Number of planned scenes in the storyboard." },
+        "characterCount": { "type": "integer", "description": "Number of detected characters." },
+        "environmentCount": { "type": "integer", "description": "Number of detected environments." },
+        "totalDurationSec": { "type": "integer", "description": "Sum of planned scene durations in seconds." },
+        "exportedVideoPath": { "type": "string", "description": "Optional app-local path of the rendered MP4 file." },
+        "exportedSrtPath": { "type": "string", "description": "Optional app-local path of the generated SRT file." },
+        "errorMessage": { "type": "string", "description": "Optional error summary if the last operation failed." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "script", "language", "targetDurationMinutes", "aspectRatio", "status", "sceneCount", "characterCount", "environmentCount", "totalDurationSec", "createdAt", "updatedAt"]
+    },
+    "ScenePlan": {
+      "title": "ScenePlan",
+      "description": "Individual storyboard scene belonging to a StoryProject.",
+      "type": "object",
+      "properties": {
+        "sceneNumber": { "type": "integer", "description": "1-based chronological scene order." },
+        "title": { "type": "string", "description": "Short cinematic title of the scene." },
+        "description": { "type": "string", "description": "Visual description of what happens in the scene." },
+        "location": { "type": "string", "description": "Environment or setting name." },
+        "characterNames": { "type": "array", "description": "Bounded list (max 10) of characters appearing in the scene." },
+        "actions": { "type": "string", "description": "Character movements and natural actions." },
+        "expression": { "type": "string", "description": "Facial expression and emotional tone." },
+        "cameraAngle": { "type": "string", "description": "Camera framing angle." },
+        "cameraMovement": { "type": "string", "description": "Camera motion direction (e.g., Slow Push In, Gentle Pan Left)." },
+        "lighting": { "type": "string", "description": "Time of day, weather, and light mood." },
+        "durationSec": { "type": "integer", "description": "Scene duration in seconds (3 to 60)." },
+        "narration": { "type": "string", "description": "Voiceover narration line for this scene." },
+        "dialogue": { "type": "string", "description": "Optional character dialogue line." },
+        "asmrSounds": { "type": "array", "description": "Bounded list (max 10) of ambient ASMR cues." },
+        "transitionType": { "type": "string", "description": "Transition into next scene." },
+        "imagePrompt": { "type": "string", "description": "Detailed hand-painted anime image generation prompt." },
+        "visualStatus": { "type": "string", "enum": ["PENDING", "GENERATING", "READY", "ERROR"] },
+        "localImagePath": { "type": "string", "description": "Optional app-local path to generated artwork." },
+        "localAudioPath": { "type": "string", "description": "Optional app-local path to synthesized narration WAV." },
+        "imageError": { "type": "string", "description": "Optional error text for failed generation." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["sceneNumber", "title", "description", "location", "characterNames", "actions", "expression", "cameraAngle", "cameraMovement", "lighting", "durationSec", "narration", "asmrSounds", "transitionType", "imagePrompt", "visualStatus", "createdAt", "updatedAt"]
+    },
+    "ReusableAsset": {
+      "title": "ReusableAsset",
+      "description": "Reusable character, environment, or object reference saved in the user's asset library.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the asset owner." },
+        "assetType": { "type": "string", "enum": ["CHARACTER", "ENVIRONMENT", "OBJECT", "NATURE"] },
+        "name": { "type": "string", "description": "Display name of the character or environment." },
+        "category": { "type": "string", "description": "Subcategory (e.g., Countryside, Interior, Young Woman, Rain)." },
+        "summary": { "type": "string", "description": "Concise visual identity summary." },
+        "details": { "type": "string", "description": "Detailed clothing, age, palette, or architecture notes." },
+        "voiceProfile": { "type": "string", "description": "Optional character voice profile." },
+        "sourceLabel": { "type": "string", "description": "Provenance label (e.g., Original Studio AI, Bundled Original)." },
+        "licenseInfo": { "type": "string", "description": "Usage rights tracking text." },
+        "localImagePath": { "type": "string", "description": "Optional app-local reference image path." },
+        "reusableFlag": { "type": "boolean", "description": "Whether AI should automatically reuse this asset." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "assetType", "name", "category", "summary", "details", "sourceLabel", "licenseInfo", "reusableFlag", "createdAt", "updatedAt"]
+    },
+    "DailyQuota": {
+      "title": "DailyQuota",
+      "description": "Per-user daily free generation tracker keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "dateKey": { "type": "string", "description": "UTC date key YYYY-MM-DD." },
+        "generationsUsed": { "type": "integer", "description": "Completed or started project generations today." },
+        "dailyLimit": { "type": "integer", "description": "Free tier daily cap (1)." },
+        "timezone": { "type": "string", "description": "Timezone identifier used for reset." },
+        "lastProjectId": { "type": "string", "description": "Optional last project ID counted against quota." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "dateKey", "generationsUsed", "dailyLimit", "timezone", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/StoryProject" },
+      "description": "Story-to-video projects scoped to an authenticated user."
+    },
+    "/users/{userId}/projects/{projectId}/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/ScenePlan" },
+      "description": "Storyboard scenes inside a user's project."
+    },
+    "/users/{userId}/assets/{assetId}": {
+      "schema": { "$ref": "#/entities/ReusableAsset" },
+      "description": "Reusable character, environment, nature, and object library assets owned by the user."
+    },
+    "/users/{userId}/quotas/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyQuota" },
+      "description": "Daily free generation quota record per user."
+    }
+  }
+}
